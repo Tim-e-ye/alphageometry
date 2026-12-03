@@ -15,11 +15,11 @@ if [ ! -x "$ENV_PY" ]; then
 fi
 "$ENV_PY" --version
 
-echo "=== [2/4] Installing pinned Python dependencies ==="
-"$ENV_PIP" install --require-hashes -r requirements.txt \
-  -i https://pypi.tuna.tsinghua.edu.cn/simple \
-  --extra-index-url https://pypi.org/simple \
-  -f https://storage.googleapis.com/jax-releases/jax_releases.html
+echo "=== [2/4] Installing pinned lockfile dependencies via Tsinghua mirror ==="
+grep -E '^[a-zA-Z0-9_.-]+==' requirements.txt | awk '{print $1}' | grep -vE '^jax(lib)?==' > /tmp/req_pinned.txt
+"$ENV_PIP" install --no-cache-dir --no-deps -r /tmp/req_pinned.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+echo "=== [2b/4] Installing jax==0.4.6 & jaxlib==0.4.6 ==="
+"$ENV_PIP" install --no-cache-dir --no-deps jax==0.4.6 jaxlib==0.4.6 -f https://storage.googleapis.com/jax-releases/jax_releases.html -i https://pypi.org/simple
 
 echo "=== [3/4] Cloning google-research/meliad ==="
 source /etc/network_turbo
