@@ -29,7 +29,10 @@ for line in open('requirements.txt'):
 open('/tmp/req_pinned.txt', 'w').write('\n'.join(out) + '\n')
 print('Prepared', len(out), 'packages')
 "
-"$ENV_PIP" install --no-deps -r /tmp/req_pinned.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+"$ENV_PIP" install --no-deps -r /tmp/req_pinned.txt \
+  -i http://mirrors.aliyun.com/pypi/simple \
+  --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+  --trusted-host mirrors.aliyun.com
 echo "=== [2b/4] Installing jax==0.4.6 & jaxlib==0.4.6 ==="
 if ! "$ENV_PIP" install --no-deps jax==0.4.6 jaxlib==0.4.6 -f https://storage.googleapis.com/jax-releases/jax_releases.html -i https://pypi.org/simple; then
   source /etc/network_turbo
