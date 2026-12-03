@@ -16,11 +16,10 @@ fi
 "$ENV_PY" --version
 
 echo "=== [2/4] Installing pinned Python dependencies ==="
-if ! "$ENV_PIP" install --require-hashes -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple; then
-  echo "[WARN] Tsinghua mirror hash check failed, retrying with official PyPI via network_turbo..."
-  source /etc/network_turbo
-  "$ENV_PIP" install --require-hashes -r requirements.txt -i https://pypi.org/simple
-fi
+"$ENV_PIP" install --require-hashes -r requirements.txt \
+  -i https://pypi.tuna.tsinghua.edu.cn/simple \
+  --extra-index-url https://pypi.org/simple \
+  -f https://storage.googleapis.com/jax-releases/jax_releases.html
 
 echo "=== [3/4] Cloning google-research/meliad ==="
 source /etc/network_turbo
