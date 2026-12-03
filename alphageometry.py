@@ -573,13 +573,17 @@ def run_alphageometry(
         candidate_pstring = insert_aux_to_premise(pstring, translation)
 
         logging.info('Solving: "%s"', candidate_pstring)
-        p_new = pr.Problem.from_txt(candidate_pstring)
+        try:
+          p_new = pr.Problem.from_txt(candidate_pstring)
 
-        # This is the new proof state graph representation:
-        g_new, _ = gh.Graph.build_problem(p_new, DEFINITIONS)
-        if run_ddar(g_new, p_new, out_file):
-          logging.info('Solved.')
-          return True
+          # This is the new proof state graph representation:
+          g_new, _ = gh.Graph.build_problem(p_new, DEFINITIONS)
+          if run_ddar(g_new, p_new, out_file):
+            logging.info('Solved.')
+            return True
+        except Exception as e:  # pylint: disable=broad-exception-caught
+          logging.warning('Skipping degenerate auxiliary candidate: %s', e)
+          continue
 
         # Add the candidate to the beam queue.
         new_queue.add(
