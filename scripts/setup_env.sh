@@ -11,13 +11,13 @@ ENV_PIP="/root/miniconda3/envs/${ENV_NAME}/bin/pip"
 
 echo "=== [1/4] Creating Python 3.10.9 Conda environment (${ENV_NAME}) ==="
 if [ ! -x "$ENV_PY" ]; then
-  "$CONDA_BIN" create -n "$ENV_NAME" python=3.10.9 -y
+  "$CONDA_BIN" create -n "$ENV_NAME" --override-channels -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main python=3.10.9 -y
 fi
 "$ENV_PY" --version
 
 echo "=== [2/4] Installing pinned Python dependencies ==="
-if ! "$ENV_PIP" install --require-hashes -r requirements.txt; then
-  echo "[WARN] Default mirror hash check failed, retrying with official PyPI via network_turbo..."
+if ! "$ENV_PIP" install --require-hashes -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple; then
+  echo "[WARN] Tsinghua mirror hash check failed, retrying with official PyPI via network_turbo..."
   source /etc/network_turbo
   "$ENV_PIP" install --require-hashes -r requirements.txt -i https://pypi.org/simple
 fi
