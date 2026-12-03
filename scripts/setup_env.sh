@@ -34,9 +34,10 @@ print('Prepared', len(out), 'packages')
   --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple \
   --trusted-host mirrors.aliyun.com
 echo "=== [2b/4] Installing jax=0.4.6 & jaxlib=0.4.6 via Tsinghua conda-forge ==="
-"$CONDA_BIN" install -n "$ENV_NAME" --no-deps --override-channels \
+"$CONDA_BIN" install -n "$ENV_NAME" --override-channels \
   -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge \
-  jax=0.4.6 jaxlib=0.4.6 -y
+  -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main \
+  jax=0.4.6 jaxlib=0.4.6 libgrpc=1.52 libabseil -y
 
 echo "=== [3/4] Cloning google-research/meliad ==="
 source /etc/network_turbo
@@ -45,13 +46,16 @@ if [ ! -d "$MELIAD_PATH/.git" ]; then
   mkdir -p "$(dirname "$MELIAD_PATH")"
   git clone --depth 1 https://github.com/google-research/meliad "$MELIAD_PATH"
 fi
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
 
-echo "=== [4/4] Downloading official 151M checkpoint & vocab to AutoDL-FS cache ==="
+echo "=== [4/4] Downloading official 151M checkpoint & vocab via HF-Mirror to AutoDL-FS ==="
 FS_CACHE="/root/autodl-fs/alphageometry_cache/ag_ckpt_vocab"
-mkdir -p "/root/autodl-fs/alphageometry_cache"
-if [ ! -f "$FS_CACHE/geometry.757.model" ]; then
-  /root/miniconda3/envs/${ENV_NAME}/bin/gdown --folder https://bit.ly/alphageometry -O "$FS_CACHE"
-fi
+mkdir -p "$FS_CACHE"
+for f in geometry.757.model geometry.757.vocab checkpoint_10999999; do
+  if [ ! -s "$FS_CACHE/$f" ]; then
+    curl -fL -o "$FS_CACHE/$f" "https://hf-mirror.com/Wauplin/alphageometry/resolve/main/$f"
+  fi
+done
 ln -sfn "$FS_CACHE" "$REPO_DIR/ag_ckpt_vocab"
 ls -lh "$REPO_DIR/ag_ckpt_vocab/"
 
