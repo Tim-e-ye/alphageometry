@@ -48,12 +48,13 @@ if [ ! -d "$MELIAD_PATH/.git" ]; then
 fi
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
 
-echo "=== [4/4] Downloading official 151M checkpoint & vocab via HF-Mirror to AutoDL-FS ==="
+echo "=== [4/4] Downloading official 151M checkpoint & vocab via HuggingFace + network_turbo to AutoDL-FS ==="
+source /etc/network_turbo
 FS_CACHE="/root/autodl-fs/alphageometry_cache/ag_ckpt_vocab"
 mkdir -p "$FS_CACHE"
 for f in geometry.757.model geometry.757.vocab checkpoint_10999999; do
   if [ ! -s "$FS_CACHE/$f" ]; then
-    curl -fL -o "$FS_CACHE/$f" "https://hf-mirror.com/Wauplin/alphageometry/resolve/main/$f"
+    curl -fL -o "$FS_CACHE/$f" "https://huggingface.co/Wauplin/alphageometry/resolve/main/$f"
   fi
 done
 ln -sfn "$FS_CACHE" "$REPO_DIR/ag_ckpt_vocab"
