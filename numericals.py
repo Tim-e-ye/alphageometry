@@ -17,17 +17,19 @@
 from __future__ import annotations
 
 import math
+import os
 from typing import Any, Optional, Union
 
 import geometry as gm
 import matplotlib
+if not os.environ.get('DISPLAY'):
+  matplotlib.use('Agg')
+else:
+  matplotlib.use('TkAgg')
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
 from numpy.random import uniform as unif  # pylint: disable=g-importing-member
-
-
-matplotlib.use('TkAgg')
 
 
 ATOM = 1e-12
