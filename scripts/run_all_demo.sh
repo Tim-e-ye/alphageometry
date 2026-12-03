@@ -9,7 +9,7 @@ FS_CACHE="/root/autodl-fs/alphageometry_cache/ag_ckpt_vocab"
 mkdir -p "$FS_CACHE"
 /root/miniconda3/bin/python "$REPO_DIR/scripts/fast_hf_download.py" \
   "https://huggingface.co/Wauplin/alphageometry/resolve/main/checkpoint_10999999" \
-  "$FS_CACHE/checkpoint_10999999" 32
+  "$FS_CACHE/checkpoint_10999999" 10
 ln -sfn "$FS_CACHE" "$REPO_DIR/ag_ckpt_vocab"
 
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

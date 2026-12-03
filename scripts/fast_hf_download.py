@@ -9,9 +9,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 BLOCK_SIZE = 8 * 1024 * 1024  # 8 MB per task
 
 def get_signed_url_and_size(url: str):
-    req = urllib.request.Request(url, method="HEAD")
+    req = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.geturl(), int(resp.headers["Content-Length"])
+        cr = resp.headers.get("Content-Range", "")
+        total = int(cr.split("/")[-1]) if "/" in cr else int(resp.headers["Content-Length"])
+        resp.read()
+        return resp.geturl(), total
 
 def download_parallel(url: str, dest: str, num_threads: int = 16):
     final_url, total = get_signed_url_and_size(url)
@@ -55,9 +58,9 @@ def download_parallel(url: str, dest: str, num_threads: int = 16):
                 cur_url = final_url if attempt % 3 != 2 else get_signed_url_and_size(url)[0]
                 r = urllib.request.Request(cur_url, headers={"Range": f"bytes={start}-{end}"})
                 buf = bytearray()
-                with urllib.request.urlopen(r, timeout=12) as resp:
+                with urllib.request.urlopen(r, timeout=20) as resp:
                     while len(buf) < expected:
-                        if time.monotonic() - t0 > 35:
+                        if time.monotonic() - t0 > 75:
                             raise TimeoutError("Block wall-clock timeout, recycling socket")
                         chunk = resp.read(262144)
                         if not chunk:
