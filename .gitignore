@@ -22,3 +22,11 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+
+# AlphaGeometry local & AutoDL runtime artifacts
+ag_ckpt_vocab
+ag_ckpt_vocab/
+meliad_lib/
+outputs/
+*.log
+
