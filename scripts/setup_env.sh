@@ -33,11 +33,10 @@ print('Prepared', len(out), 'packages')
   -i http://mirrors.aliyun.com/pypi/simple \
   --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple \
   --trusted-host mirrors.aliyun.com
-echo "=== [2b/4] Installing jax==0.4.6 & jaxlib==0.4.6 ==="
-if ! "$ENV_PIP" install --no-deps jax==0.4.6 jaxlib==0.4.6 -f https://storage.googleapis.com/jax-releases/jax_releases.html -i https://pypi.org/simple; then
-  source /etc/network_turbo
-  "$ENV_PIP" install --no-deps jax==0.4.6 jaxlib==0.4.6 -f https://storage.googleapis.com/jax-releases/jax_releases.html -i https://pypi.org/simple
-fi
+echo "=== [2b/4] Installing jax=0.4.6 & jaxlib=0.4.6 via Tsinghua conda-forge ==="
+"$CONDA_BIN" install -n "$ENV_NAME" --no-deps --override-channels \
+  -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge \
+  jax=0.4.6 jaxlib=0.4.6 -y
 
 echo "=== [3/4] Cloning google-research/meliad ==="
 source /etc/network_turbo
